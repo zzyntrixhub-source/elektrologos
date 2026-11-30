@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="el" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Νίκος Σκαματζόγλου — Ηλεκτρολόγος 24/7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --radius:16px;
+    --ease:cubic-bezier(.22,.61,.2,1);
+    --transition:all .4s var(--ease);
+  }
+  html[data-theme="dark"]{
+    --bg:#0a0908;
+    --bg2:#12100e;
+    --surface:#181512;
+    --surface2:#221d17;
+    --border:rgba(242,235,222,.08);
+    --text:#f0e9dd;
+    --text2:#a89c8a;
+    --muted:#6e6355;
+    --accent:#e8a33d;
+    --accent-ink:#221605;
+    --accent-dim:rgba(232,163,61,.15);
+    --lamp-glow:1;
+    --glow-color:rgba(232,163,61,.4);
+  }
+  html[data-theme="light"]{
+    --bg:#f3eee6;
+    --bg2:#ece5d9;
+    --surface:#faf7f1;
+    --surface2:#ffffff;
+    --border:rgba(42,35,26,.10);
+    --text:#2b251c;
+    --text2:#6f6455;
+    --muted:#9b8f7e;
+    --accent:#b07514;
+    --accent-ink:#fdf6e9;
+    --accent-dim:rgba(176,117,20,.12);
+    --lamp-glow:0;
+    --glow-color:rgba(176,117,20,.2);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Space Grotesk',sans-serif;font-weight:400;
+    line-height:1.6;overflow-x:hidden;
+    transition:background .5s var(--ease),color .5s var(--ease);
+  }
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+  
+  /* Custom Cursor */
+  .cursor-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+  .cursor-outline{width:36px;height:36px;border:1px solid var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .1s, width .2s, height .2s;opacity:.5}
+  @media(max-width:900px){.cursor-dot,.cursor-outline{display:none}}
+
+  .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  /* Particles Canvas */
+  #particles{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    background:color-mix(in srgb,var(--bg) 75%,transparent);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid transparent;
+    transition:var(--transition);
+  }
+  nav.scrolled{border-bottom-color:var(--border);background:color-mix(in srgb,var(--bg) 92%,transparent)}
+  .nav-in{display:flex;align-items:center;gap:32px;height:72px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.01em;transition:var(--transition)}
+  .logo:hover{transform:scale(1.02)}
+  .logo svg{color:var(--accent);filter:drop-shadow(0 0 8px var(--glow-color))}
+  .nav-links{display:flex;gap:28px;font-size:14px;color:var(--text2);margin-left:auto;font-weight:500}
+  .nav-links a{position:relative;padding:4px 0;transition:color .3s}
+  .nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);transition:width .3s var(--ease)}
+  .nav-links a:hover{color:var(--text)}
+  .nav-links a:hover::after{width:100%}
+  
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    border-radius:12px;padding:12px 24px;font-size:14.5px;font-weight:600;
+    border:1px solid transparent;cursor:pointer;position:relative;overflow:hidden;
+    transition:var(--transition);
+  }
+  .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 15px -5px var(--accent)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px -5px var(--accent)}
+  .btn-ghost{border-color:var(--border);color:var(--text);background:var(--surface)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+  .nav .btn{padding:9px 20px;font-size:13.5px}
+
+  /* ---------- Hero ---------- */
+  header.hero{padding:160px 0 100px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;font-weight:500;color:var(--accent);
+    border:1px solid var(--accent-dim);border-radius:100px;
+    padding:6px 16px;background:var(--accent-dim);
+    box-shadow:0 0 20px -5px var(--glow-color);
+  }
+  .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+  
+  h1{font-size:clamp(40px,5vw,64px);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:24px 0 20px}
+  .em{color:var(--accent);position:relative;display:inline-block}
+  .em::after{content:'';position:absolute;bottom:8px;left:0;width:100%;height:12px;background:var(--accent-dim);z-index:-1;border-radius:4px;transform:rotate(-1deg)}
+  
+  .hero p.lead{font-size:18px;color:var(--text2);max-width:48ch;margin-bottom:36px;line-height:1.7}
+  .hero-cta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:48px}
+  .hero-meta{display:flex;gap:32px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+  .hero-meta span{display:flex;align-items:center;gap:8px}
+  .hero-meta span b{color:var(--text);font-weight:600}
+
+  /* Switch */
+  .switch-block{margin-top:48px;display:flex;align-items:center;gap:16px;background:var(--surface);padding:12px 20px;border-radius:100px;border:1px solid var(--border);width:fit-content;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+  .wall-switch{
+    width:44px;height:64px;border-radius:12px;background:var(--surface2);
+    border:2px solid var(--border);padding:6px;cursor:pointer;flex:none;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.2);transition:var(--transition);
+  }
+  .wall-switch:hover{border-color:var(--accent)}
+  .rocker{
+    width:100%;height:100%;border-radius:8px;position:relative;
+    background:linear-gradient(180deg,var(--surface),var(--bg2));
+    transition:transform .3s var(--ease),background .3s var(--ease);
+    transform:translateY(10px);box-shadow:0 2px 4px rgba(0,0,0,.2);
+  }
+  html[data-theme="light"] .rocker{transform:translateY(-10px)}
+  .switch-label{font-size:13px;color:var(--text2);max-width:180px;line-height:1.4}
+  .switch-label b{color:var(--text)}
+
+  /* Scene */
+  .scene{position:relative;perspective:1000px}
+  .scene-inner{transition:transform .1s ease-out;transform-style:preserve-3d}
+  .scene svg{width:100%;height:auto;display:block;filter:drop-shadow(0 20px 40px rgba(0,0,0,.4))}
+  .wire-flow{stroke-dasharray:6 10;animation:flow 1.5s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-16}}
+  .board{fill:var(--surface);stroke:var(--border);transition:var(--transition)}
+  .breaker{fill:var(--surface2);stroke:var(--border);transition:var(--transition)}
+  .lever{fill:var(--muted);transition:fill .4s}
+  .lever.on{fill:var(--accent)}
+  .bulb{fill:var(--accent);opacity:var(--lamp-glow);transition:opacity .5s var(--ease)}
+  .bulb-core{fill:var(--bg);opacity:calc(1 - var(--lamp-glow));transition:opacity .5s var(--ease)}
+  .glow{opacity:calc(var(--lamp-glow)*.6);transition:opacity .6s var(--ease)}
+  .scene-label{
+    position:absolute;left:20px;bottom:20px;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted);
+    background:color-mix(in srgb,var(--bg) 80%,transparent);
+    padding:6px 12px;border-radius:8px;backdrop-filter:blur(8px);border:1px solid var(--border);
+  }
+
+  /* ---------- Sections ---------- */
+  section{padding:120px 0;position:relative}
+  .sec-head{margin-bottom:64px;max-width:600px}
+  .kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.1em}
+  .kicker::before{content:'';width:24px;height:1px;background:var(--accent)}
+  h2{font-size:clamp(32px,4vw,44px);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .sec-head p{color:var(--text2);margin-top:16px;font-size:16px}
+
+  /* Services */
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .service{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:32px 28px;position:relative;overflow:hidden;transition:var(--transition);
+  }
+  .service::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), var(--accent-dim), transparent 40%);opacity:0;transition:opacity .4s;pointer-events:none}
+  .service:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 30%,var(--border));box-shadow:0 20px 40px -10px rgba(0,0,0,.2)}
+  .service:hover::before{opacity:1}
+  .service .ic{
+    width:48px;height:48px;border-radius:12px;background:var(--accent-dim);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);margin-bottom:24px;
+    transition:var(--transition);
+  }
+  .service:hover .ic{transform:scale(1.1) rotate(5deg);background:var(--accent);color:var(--accent-ink)}
+  .service h3{font-size:18px;font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+  .service p{font-size:14.5px;color:var(--text2);line-height:1.6}
+
+  /* Process */
+  .process{position:relative}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative;z-index:1}
+  .step{position:relative}
+  .step .num{
+    font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--accent);
+    display:flex;align-items:center;gap:16px;margin-bottom:20px;
+  }
+  .step .num::after{content:"";flex:1;height:1px;background:var(--border)}
+  .step h3{font-size:18px;font-weight:600;margin-bottom:10px}
+  .step p{font-size:14.5px;color:var(--text2)}
+  .circuit{position:absolute;top:9px;left:0;right:0;height:2px;z-index:0}
+  .circuit .base{stroke:var(--border);stroke-width:2;fill:none}
+  .circuit .live{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;box-shadow:0 0 10px var(--accent)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:var(--transition)}
+  .stat:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .stat .v{font-size:42px;font-weight:700;letter-spacing:-.03em;color:var(--text);line-height:1.1}
+  .stat .v.mono{font-family:'IBM Plex Mono',monospace}
+  .stat .l{font-size:13.5px;color:var(--text2);margin-top:8px}
+
+  /* Reviews */
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .quote{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;transition:var(--transition)}
+  .quote:hover{transform:translateY(-4px);box-shadow:0 15px 30px -10px rgba(0,0,0,.2)}
+  .quote .stars{color:var(--accent);margin-bottom:16px;display:flex;gap:4px}
+  .quote p{font-size:15px;color:var(--text2);margin-bottom:24px;font-style:italic;line-height:1.7}
+  .quote .who{font-size:14px;font-weight:600;color:var(--text)}
+  .quote .where{font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px}
+
+  /* Contact */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+  form{display:grid;gap:20px}
+  .field label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px}
+  .field input,.field textarea{
+    width:100%;background:var(--surface);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;font:inherit;font-size:15px;color:var(--text);
+    transition:var(--transition);
+  }
+  .field textarea{min-height:120px;resize:vertical}
+  .field input:focus,.field textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-dim)}
+  .contact-info{display:grid;gap:24px;align-content:start}
+  .info-row{display:flex;gap:16px;align-items:flex-start;padding:16px;border-radius:12px;transition:var(--transition);border:1px solid transparent}
+  .info-row:hover{background:var(--surface);border-color:var(--border)}
+  .info-row .ic{width:44px;height:44px;border-radius:12px;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+  .info-row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+  .info-row span{font-size:13.5px;color:var(--text2)}
+
+  footer{border-top:1px solid var(--border);padding:40px 0;font-size:13px;color:var(--muted);margin-top:80px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+
+  /* Animations */
+  .rv{opacity:0;transform:translateY(30px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+  
+  .fade-in{animation:fadeIn 1s var(--ease) forwards}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+  /* Responsive */
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .services{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:1fr 1fr;gap:40px}
+    .circuit{display:none}
+    .stats{grid-template-columns:1fr 1fr;row-gap:24px}
+    .quotes{grid-template-columns:1fr}
+    .contact-grid{grid-template-columns:1fr;gap:48px}
+    .nav-links{display:none}
+    header.hero{padding-top:120px}
+  }
+  @media(max-width:520px){
+    .services{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+    section{padding:80px 0}
+    .stats{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .wire-flow,.rv,.fade-in{animation:none;transition:none;opacity:1;transform:none}
+    html{scroll-behavior:auto}
+    #particles{display:none}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-outline" id="cursorOutline"></div>
+
+<nav id="navbar">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+      Νίκος Σκαματζόγλου
+    </a>
+    <div class="nav-links">
+      <a href="#ypiresies">Υπηρεσίες</a>
+      <a href="#douleia">Διαδικασία</a>
+      <a href="#krithikes">Κριτικές</a>
+      <a href="#epikoinonia">Επικοινωνία</a>
+    </div>
+    <a class="btn btn-primary" href="#epikoinonia">Κλείστε ραντεβού</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag fade-in"><span class="dot"></span> Διαθέσιμος για βλάβες 24/7</span>
+      <h1 class="fade-in" style="animation-delay:.1s">Ηλεκτρολόγος για το σπίτι<br>και την <span class="em">επιχείρησή</span> σας</h1>
+      <p class="lead fade-in" style="animation-delay:.2s">Εγκαταστάσεις, επισκευές, πίνακες και πιστοποιητικά — με δουλειά σωστή, καθαρή και σύμφωνα με τον κανονισμό.</p>
+      <div class="hero-cta fade-in" style="animation-delay:.3s">
+        <a class="btn btn-primary" href="tel:+35799123456">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7a2 2 0 0 1 1.7 2.05z"/></svg>
+          99 123 456
+        </a>
+        <a class="btn btn-ghost" href="#ypiresies">Δες Υπηρεσίες</a>
+      </div>
+      <div class="hero-meta fade-in" style="animation-delay:.4s">
+        <span>📍 <b>Λεμεσός</b> &amp; περίχωρα</span>
+        <span>📜 Άδεια ΕΗΕΚ <b>ΗΛ-2044</b></span>
+        <span>⚡ <b>15+ χρόνια</b> εμπειρίας</span>
+      </div>
+
+      <div class="switch-block fade-in" style="animation-delay:.5s">
+        <button class="wall-switch" id="lightSwitch" aria-label="Αλλαγή θέματος" title="Άλλαξε το θέμα">
+          <div class="rocker"></div>
+        </button>
+        <div class="switch-label">Δοκίμασε τον διακόπτη — <b id="switchState">σβήνει τα φώτα</b></div>
+      </div>
+    </div>
+
+    <div class="scene fade-in" style="animation-delay:.3s" id="scene3d">
+      <div class="scene-inner" id="sceneInner">
+        <svg viewBox="0 0 460 520" role="img" aria-label="Πίνακας ηλεκτρικών ασφαλειών">
+          <path d="M60 0 V70 Q60 90 80 90 H150" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M400 0 V70 Q400 90 380 90 H310" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+          <path class="wire-flow" d="M60 0 V70 Q60 90 80 90 H150" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          <path class="wire-flow" d="M400 0 V70 Q400 90 380 90 H310" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+          
+          <rect class="board" x="40" y="90" width="380" height="260" rx="16" stroke-width="1.5"/>
+          <rect x="52" y="102" width="356" height="236" rx="10" fill="none" stroke="var(--border)" stroke-width="1"/>
+          
+          <rect class="breaker" x="70" y="124" width="60" height="90" rx="8" stroke-width="1.5"/>
+          <rect class="lever on" x="88" y="150" width="24" height="14" rx="3"/>
+          <text x="100" y="200" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--muted)">MAIN</text>
+          
+          <g id="row1">
+            <rect class="breaker" x="160" y="124" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="170" y="152" width="14" height="10" rx="2"/>
+            <rect class="breaker" x="206" y="124" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="216" y="152" width="14" height="10" rx="2"/>
+            <rect class="breaker" x="252" y="124" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="262" y="152" width="14" height="10" rx="2"/>
+            <rect class="breaker" x="298" y="124" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="308" y="152" width="14" height="10" rx="2"/>
+          </g>
+          <g id="row2">
+            <rect class="breaker" x="160" y="226" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="170" y="254" width="14" height="10" rx="2"/>
+            <rect class="breaker" x="206" y="226" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="216" y="254" width="14" height="10" rx="2"/>
+            <rect class="breaker" x="252" y="226" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="262" y="254" width="14" height="10" rx="2"/>
+            <rect class="breaker" x="298" y="226" width="34" height="90" rx="6" stroke-width="1.5"/><rect class="lever on" x="308" y="254" width="14" height="10" rx="2"/>
+          </g>
+          
+          <text x="360" y="140" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--muted)">C16</text>
+          <text x="360" y="242" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--muted)">RCD</text>
+          
+          <path d="M230 350 V372 Q230 392 230 392 V410" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+          <path class="wire-flow" d="M230 350 V372 Q230 392 230 392 V410" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          
+          <g id="lamp">
+            <ellipse class="glow" cx="230" cy="452" rx="70" ry="52" fill="var(--accent)" style="filter:blur(18px)"/>
+            <path d="M204 430 h52 l-10 22 h-32 z" fill="var(--surface2)" stroke="var(--border)" stroke-width="1.5"/>
+            <circle class="bulb" cx="230" cy="460" r="14"/>
+            <circle class="bulb-core" cx="230" cy="460" r="14"/>
+            <path d="M224 460 h12 M226 464 h8" stroke="var(--accent-ink)" stroke-width="1.4" stroke-linecap="round" opacity="var(--lamp-glow)"/>
+          </g>
+        </svg>
+      </div>
+      <span class="scene-label">Πίνακας διανομής · γραμμή φωτισμού</span>
+    </div>
+  </div>
+</header>
+
+<section id="ypiresies">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kicker">Υπηρεσίες</span>
+      <h2>Ό,τι χρειάζεται μια ηλεκτρολογική εγκατάσταση</h2>
+      <p>Από μια καμένη πρίζα μέχρι την πλήρη εγκατάσταση νέας κατοικίας.</p>
+    </div>
+    <div class="services rv" style="transition-delay:.1s">
+      <div class="service">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg></div>
+        <h3>Νέες εγκαταστάσεις</h3>
+        <p>Πλήρης ηλεκτρολογική εγκατάσταση για νέες κατοικίες και ανακαινίσεις, με σχέδιο και μελέτη.</p>
+      </div>
+      <div class="service">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 1 0 5 5L21 21l-3-1-1-3z"/><path d="M3 3l4 4"/></svg></div>
+        <h3>Επισκευή βλαβών</h3>
+        <p>Διάγνωση και αποκατάσταση διακοπών ρεύματος, βραχυκυκλωμάτων και μοιρασίων πινάκων.</p>
+      </div>
+      <div class="service">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg></div>
+        <h3>Φωτισμός</h3>
+        <p>Εσωτερικός και εξωτερικός φωτισμός, LED, σποτ, κρυφός φωτισμός και αυτοματισμοί.</p>
+      </div>
+      <div class="service">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/></svg></div>
+        <h3>Πίνακες &amp; ασφάλειες</h3>
+        <p>Αναβάθμιση πινάκων, θερμομαγνητικά και RCD, με σωστή διαγράμμιση και σήμανση.</p>
+      </div>
+      <div class="service">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14M4 9h16M4 15h16"/><circle cx="12" cy="12" r="10"/></svg></div>
+        <h3>Κλιματισμός &amp; θέρμανση</h3>
+        <p>Σύνδεση κλιματιστικών, θερμαντικά σώματα, θερμοσυσσωρευτές και boiler.</p>
+      </div>
+      <div class="service">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/></svg></div>
+        <h3>Πιστοποιητικό ΚΕΑΕ</h3>
+        <p>Έλεγχος και πιστοποίηση εγκατάστασης για ΕΑΚ, ασφάλειες και μεταβιβάσεις.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="douleia">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kicker">Πώς δουλεύω</span>
+      <h2>Τέσσερα βήματα, χωρίς εκπλήξεις</h2>
+    </div>
+    <div class="process rv" style="transition-delay:.1s">
+      <svg class="circuit" id="circuitSvg" preserveAspectRatio="none" viewBox="0 0 1000 4" aria-hidden="true">
+        <path class="base" d="M0 2 H1000"/>
+        <path class="live" id="circuitLive" d="M0 2 H1000"/>
+      </svg>
+      <div class="steps">
+        <div class="step rv" style="transition-delay:0s">
+          <div class="num">01</div>
+          <h3>Κλείνεις ραντεβού</h3>
+          <p>Τηλεφωνικά ή με τη φόρμα. Σου λέω ευθύς πότε μπορώ να περάσω.</p>
+        </div>
+        <div class="step rv" style="transition-delay:.1s">
+          <div class="num">02</div>
+          <h3>Επίσκεψη &amp; διάγνωση</h3>
+          <p>Βλέπω τη δουλειά από κοντά και βρίσκω το πραγματικό πρόβλημα.</p>
+        </div>
+        <div class="step rv" style="transition-delay:.2s">
+          <div class="num">03</div>
+          <h3>Ξεκάθαρη προσφορά</h3>
+          <p>Τιμή γραμμένη, με υλικά και χρόνο. Καμία χρέωση που δεν συζητήθηκε.</p>
+        </div>
+        <div class="step rv" style="transition-delay:.3s">
+          <div class="num">04</div>
+          <h3>Εκτέλεση &amp; έλεγχος</h3>
+          <p>Καθαρή δουλειά, δοκιμασμένη γραμμή-γραμμή πριν φύγω.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats rv" style="margin-top:80px;transition-delay:.2s">
+      <div class="stat"><div class="v mono"><span class="count" data-to="15">0</span>+</div><div class="l">χρόνια εμπειρίας</div></div>
+      <div class="stat"><div class="v mono"><span class="count" data-to="1200">0</span>+</div><div class="l">επέμβασεις &amp; εγκαταστάσεις</div></div>
+      <div class="stat"><div class="v mono"><span class="count" data-to="48">0</span>h</div><div class="l">μέσος χρόνος για ραντεβού</div></div>
+      <div class="stat"><div class="v mono">24/7</div><div class="l">για έκτακτες βλάβες</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="krithikes">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kicker">Τι λένε οι πελάτες</span>
+      <h2>Δουλειά που μιλάει μόνη της</h2>
+    </div>
+    <div class="quotes">
+      <div class="quote rv" style="transition-delay:0s">
+        <div class="stars">★★★★★</div>
+        <p>«Έσβηνε συνέχεια ο πίνακας. Βρήκε σε μία ώρα πρόβλημα σε παλιό RCD που δύο άλλοι είχαν "φτιάξει" ανεπιτυχώς.»</p>
+        <div class="who">Μάριος Χαραλάμπους</div>
+        <div class="where">Λεμεσός · Επισκευή πίνακα</div>
+      </div>
+      <div class="quote rv" style="transition-delay:.1s">
+        <div class="stars">★★★★★</div>
+        <p>«Πλήρης εγκατάσταση σε νέα κατοικία. Σχέδιο, υλικά, χρονοδιάγραμμα — όλα όπως είχαμε συμφωνήσει, και τελείωσε στην ώρα του.»</p>
+        <div class="who">Ελένη Παπαδοπούλου</div>
+        <div class="where">Πάφος · Νέα εγκατάσταση</div>
+      </div>
+      <div class="quote rv" style="transition-delay:.2s">
+        <div class="stars">★★★★★</div>
+        <p>«Μες στον Αύγουστο, Σάββατο βράδυ, έπεσε το ρεύμα στο μαγαζί. Απάντησε αμέσως και ήρθε μέσα σε δύο ώρες.»</p>
+        <div class="who">Ανδρέας Κυριακού</div>
+        <div class="where">Λεμεσός · Επείγουσα βλάβη</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="epikoinonia">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="kicker">Επικοινωνία</span>
+      <h2>Πες μου τι χρειάζεσαι</h2>
+      <p>Για βλάβες κάλεσε απευθείας — για τα υπόλοιπα, η φόρμα φτάνει.</p>
+    </div>
+    <div class="contact-grid">
+      <form class="rv" id="contactForm" style="transition-delay:.1s">
+        <div class="field">
+          <label for="name">Όνομα</label>
+          <input id="name" name="name" type="text" placeholder="π.χ. Γιώργος Ανδρέου" required>
+        </div>
+        <div class="field">
+          <label for="phone">Τηλέφωνο</label>
+          <input id="phone" name="phone" type="tel" placeholder="99 XXX XXX" required>
+        </div>
+        <div class="field">
+          <label for="msg">Τι χρειάζεσαι;</label>
+          <textarea id="msg" name="msg" placeholder="π.χ. Πέφτει ο πίνακας κάθε φορά που ανάβω το κλιματιστικό" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" style="justify-self:start">Στείλε αίτημα</button>
+        <p class="mono" id="formNote" style="font-size:13px;color:var(--muted);margin-top:8px"></p>
+      </form>
+      <div class="contact-info rv" style="transition-delay:.2s">
+        <div class="info-row">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7a2 2 0 0 1 1.7 2.05z"/></svg></div>
+          <div><b>99 123 456</b><span>Κινητό — ίδιο για βλάβες 24/7</span></div>
+        </div>
+        <div class="info-row">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><b>Λεμεσός, Κύπρος</b><span>Εξυπηρέτηση σε Λεμεσό, Πάφο και Λάρνακα</span></div>
+        </div>
+        <div class="info-row">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div>
+          <div><b>nikos@elektro-kypros.cy</b><span>Για προσφορές και μελέτες</span></div>
+        </div>
+        <div class="info-row">
+          <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <div><b>Δευ–Σάβ 7:00–19:00</b><span>Έκτακτες βλάβες: όλο το 24ωρο</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Νίκος Σκαματζόγλου · Ηλεκτρολόγος · Άδεια ΕΗΕΚ ΗΛ-2044</span>
+    <span class="mono">Λεμεσός · 99 123 456</span>
+  </div>
+</footer>
+
+<script>
+  // === 1. Theme Switch ===
+  const sw = document.getElementById('lightSwitch');
+  const state = document.getElementById('switchState');
+  sw.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    state.textContent = next === 'light' ? 'σβήνει τα φώτα' : 'ανάβει τα φώτα';
+  });
+
+  // === 2. Custom Cursor ===
+  const dot = document.getElementById('cursorDot');
+  const outline = document.getElementById('cursorOutline');
+  let mouseX = 0, mouseY = 0;
+  let outlineX = 0, outlineY = 0;
+  
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+  });
+
+  function animateCursor() {
+    outlineX += (mouseX - outlineX) * 0.15;
+    outlineY += (mouseY - outlineY) * 0.15;
+    outline.style.left = outlineX + 'px';
+    outline.style.top = outlineY + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button, .service, .stat').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      dot.style.width = '12px'; dot.style.height = '12px';
+      outline.style.width = '48px'; outline.style.height = '48px';
+      outline.style.opacity = '.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      dot.style.width = '8px'; dot.style.height = '8px';
+      outline.style.width = '36px'; outline.style.height = '36px';
+      outline.style.opacity = '.5';
+    });
+  });
+
+  // === 3. Navbar Scroll ===
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // === 4. Scroll Reveal ===
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .15 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // === 5. Counter Tween ===
+  const cio = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const to = +e.target.dataset.to, dur = 1500, t0 = performance.now();
+      (function tick(t){
+        const p = Math.min((t - t0) / dur, 1), ease = 1 - Math.pow(1 - p, 4);
+        e.target.textContent = Math.round(to * ease).toLocaleString('el-GR');
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }, { threshold: .6 });
+  document.querySelectorAll('.count').forEach(el => cio.observe(el));
+
+  // === 6. Circuit Line ===
+  const proc = document.querySelector('.process');
+  const live = document.getElementById('circuitLive');
+  const len = 1000;
+  live.style.strokeDasharray = len;
+  window.addEventListener('scroll', () => {
+    const r = proc.getBoundingClientRect();
+    const vh = innerHeight;
+    const p = Math.min(Math.max((vh * .75 - r.top) / (r.height + vh * .25), 0), 1);
+    live.style.strokeDashoffset = len * (1 - p);
+  }, { passive: true });
+
+  // === 7. 3D Tilt Scene ===
+  const scene = document.getElementById('scene3d');
+  const sceneInner = document.getElementById('sceneInner');
+  if (scene && sceneInner) {
+    scene.addEventListener('mousemove', (e) => {
+      const rect = scene.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      sceneInner.style.transform = `rotateY(${x * 15}deg) rotateX(${ -y * 15}deg)`;
+    });
+    scene.addEventListener('mouseleave', () => {
+      sceneInner.style.transform = 'rotateY(0) rotateX(0)';
+      sceneInner.style.transition = 'transform .5s ease-out';
+    });
+    scene.addEventListener('mouseenter', () => {
+      sceneInner.style.transition = 'transform .1s ease-out';
+    });
+  }
+
+  // === 8. Service Card Glow ===
+  document.querySelectorAll('.service').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      card.style.setProperty('--mouse-x', x + 'px');
+      card.style.setProperty('--mouse-y', y + 'px');
+    });
+  });
+
+  // === 9. Particles Canvas ===
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouse = { x: null, y: null, radius: 150 };
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.x;
+    mouse.y = e.y;
+  });
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 2 + 0.5;
+      this.baseX = this.x;
+      this.baseY = this.y;
+      this.density = (Math.random() * 30) + 1;
+      this.color = document.documentElement.dataset.theme === 'dark' 
+        ? 'rgba(232,163,61,' + (Math.random() * 0.3 + 0.1) + ')' 
+        : 'rgba(176,117,20,' + (Math.random() * 0.2 + 0.05) + ')';
+    }
+    draw() {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    update() {
+      let dx = mouse.x - this.x;
+      let dy = mouse.y - this.y;
+      let distance = Math.sqrt(dx * dx + dy * dy);
+      let forceDirectionX = dx / distance;
+      let forceDirectionY = dy / distance;
+      let maxDistance = mouse.radius;
+      let force = (maxDistance - distance) / maxDistance;
+      let directionX = forceDirectionX * force * this.density;
+      let directionY = forceDirectionY * force * this.density;
+
+      if (distance < mouse.radius) {
+        this.x -= directionX;
+        this.y -= directionY;
+      } else {
+        if (this.x !== this.baseX) {
+          let dx = this.x - this.baseX;
+          this.x -= dx / 10;
+        }
+        if (this.y !== this.baseY) {
+          let dy = this.y - this.baseY;
+          this.y -= dy / 10;
+        }
+      }
+    }
+  }
+
+  function initParticles() {
+    particles = [];
+    let numberOfParticles = (canvas.width * canvas.height) / 15000;
+    for (let i = 0; i < numberOfParticles; i++) {
+      particles.push(new Particle());
+    }
+  }
+  initParticles();
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < particles.length; i++) {
+      particles[i].draw();
+      particles[i].update();
+    }
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // === 10. Real Form Submit ===
+  const form = document.getElementById('contactForm');
+  const note = document.getElementById('formNote');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    note.textContent = 'Αποστολή...';
+    note.style.color = 'var(--muted)';
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          msg: document.getElementById('msg').value.trim()
+        })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) {
+        note.textContent = '✅ Λήφθηκε — θα σε καλέσω το συντομότερο.';
+        note.style.color = 'var(--accent)';
+        form.reset();
+      } else {
+        note.textContent = '❌ ' + (data.error || 'Σφάλμα αποστολής.');
+        note.style.color = '#d44';
+      }
+    } catch {
+      note.textContent = '❌ Σφάλμα δικτύου. Δοκίμασε ξανά.';
+      note.style.color = '#d44';
+    }
+  });
+</script>
+</body>
+</html>
