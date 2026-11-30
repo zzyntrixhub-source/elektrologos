@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: elektrologos
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
