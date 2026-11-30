@@ -20,10 +20,11 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
 
 // ---------- app setup ----------
-// Render sits in front of the app as ONE proxy hop. With "1", Express takes the
-// client IP that Render appends to X-Forwarded-For and ignores anything the
-// visitor sends themselves (so the IP cannot be spoofed).
-app.set('trust proxy', 1);
+// Render sits in front of the app. Express walks X-Forwarded-For from the right and
+// skips internal (private/loopback) hops, so req.ip is the first PUBLIC address,
+// i.e. the visitor's real IP. Addresses sent by the visitor on the left are ignored
+// once a trusted hop is found, so they cannot be used to fake the IP.
+app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
