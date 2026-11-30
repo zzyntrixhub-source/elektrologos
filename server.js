@@ -10,17 +10,15 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'change-me';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'change-me-too';
-const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'data.json');
-const MAX_ENTRIES = 2000;
 
 // ---------- init data ----------
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
 
 // ---------- app setup ----------
-app.set('trust proxy', 1); // one proxy hop (Render)
+app.set('trust proxy', true);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(session({
@@ -37,7 +35,30 @@ app.use(session({
 
 // ---------- helpers ----------
 function getClientIp(req) {
-  return req.ip || req.socket.remoteAddress || 'unknown';
+  // 1. Netlify
+  let ip = req.headers['x-nf-client-connection-ip'];
+  
+  // 2. Cloudflare
+  if (!ip) ip = req.headers['cf-connecting-ip'];
+  
+  // 3. Vercel
+  if (!ip) ip = req.headers['x-real-ip'];
+  
+  // 4. Γενικό proxy (Nginx, Render, κλπ) - παίρνουμε την πρώτη IP
+  if (!ip) {
+    const xff = req.headers['x-forwarded-for'];
+    if (xff) ip = xff.split(',')[0].trim();
+  }
+  
+  // 5. Τοπική σύνδεση
+  if (!ip) ip = req.socket.remoteAddress;
+  
+  // Καθαρίζουμε το IPv6 format (π.χ. ::ffff:192.168.1.1 -> 192.168.1.1)
+  if (ip && ip.startsWith('::ffff:')) {
+    ip = ip.substring(7);
+  }
+  
+  return ip || 'unknown';
 }
 
 function loadData() {
@@ -54,7 +75,7 @@ function saveData(arr) {
 function appendEntry(entry) {
   const data = loadData();
   data.unshift(entry);
-  if (data.length > MAX_ENTRIES) data.length = MAX_ENTRIES;
+  if (data.length > 2000) data.length = 2000;
   saveData(data);
 }
 
@@ -85,7 +106,7 @@ const loginLimiter = rateLimit({
   message: 'Πολλές προσπάθειες. Δοκίμασε σε 15 λεπτά.'
 });
 
-// ---------- visit logging ----------
+// ---------- visit logging middleware ----------
 app.use(visitLimiter);
 app.use((req, res, next) => {
   if (
@@ -111,8 +132,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// ---------- static site (only the public folder is served) ----------
-app.use(express.static(PUBLIC_DIR, { index: 'index.html', extensions: ['html'] }));
+// ---------- static site ----------
+app.use(express.static(__dirname, { index: 'index.html', extensions: ['html'] }));
 
 // ---------- contact API ----------
 app.post('/api/contact', contactLimiter, (req, res) => {
@@ -139,37 +160,6 @@ app.post('/api/contact', contactLimiter, (req, res) => {
 function requireAuth(req, res, next) {
   if (req.session && req.session.loggedIn) return next();
   return res.redirect('/admin/login');
-}
-
-function renderLogin(error) {
-  return `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8">
-  <title>Admin Login</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <style>
-    body{font-family:system-ui,sans-serif;background:#16130f;color:#f0e9dd;
-      display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
-    form{background:#221d17;padding:32px;border-radius:14px;
-      border:1px solid rgba(242,235,222,.1);width:100%;max-width:340px}
-    h1{font-size:18px;margin:0 0 18px}
-    label{display:block;font-size:13px;opacity:.8;margin-bottom:4px}
-    input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:14px;
-      border-radius:8px;border:1px solid #333;background:#1a1611;color:#f0e9dd;font-size:14px}
-    input:focus{outline:none;border-color:#e8a33d}
-    button{width:100%;padding:11px;border-radius:8px;border:0;background:#e8a33d;
-      color:#221605;font-weight:600;cursor:pointer;font-size:14px}
-    button:hover{background:#c98a24}
-    .err{background:#5a1a1a;color:#ffb3b3;padding:8px 12px;border-radius:8px;
-      font-size:13px;margin-bottom:14px}
-  </style></head><body>
-  <form method="post" action="/admin/login">
-    <h1>🔒 Admin</h1>
-    ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
-    <label>Username</label>
-    <input name="user" autocomplete="username" required autofocus>
-    <label>Password</label>
-    <input name="pass" type="password" autocomplete="current-password" required>
-    <button>Σύνδεση</button>
-  </form></body></html>`;
 }
 
 app.get('/admin/login', (req, res) => {
@@ -275,6 +265,37 @@ app.get('/admin', requireAuth, (req, res) => {
     </table>
   </div></body></html>`);
 });
+
+function renderLogin(error) {
+  return `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8">
+  <title>Admin Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:system-ui,sans-serif;background:#16130f;color:#f0e9dd;
+      display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
+    form{background:#221d17;padding:32px;border-radius:14px;
+      border:1px solid rgba(242,235,222,.1);width:100%;max-width:340px}
+    h1{font-size:18px;margin:0 0 18px}
+    label{display:block;font-size:13px;opacity:.8;margin-bottom:4px}
+    input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:14px;
+      border-radius:8px;border:1px solid #333;background:#1a1611;color:#f0e9dd;font-size:14px}
+    input:focus{outline:none;border-color:#e8a33d}
+    button{width:100%;padding:11px;border-radius:8px;border:0;background:#e8a33d;
+      color:#221605;font-weight:600;cursor:pointer;font-size:14px}
+    button:hover{background:#c98a24}
+    .err{background:#5a1a1a;color:#ffb3b3;padding:8px 12px;border-radius:8px;
+      font-size:13px;margin-bottom:14px}
+  </style></head><body>
+  <form method="post" action="/admin/login">
+    <h1>🔒 Admin</h1>
+    ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
+    <label>Username</label>
+    <input name="user" autocomplete="username" required autofocus>
+    <label>Password</label>
+    <input name="pass" type="password" autocomplete="current-password" required>
+    <button>Σύνδεση</button>
+  </form></body></html>`;
+}
 
 app.listen(PORT, () => {
   console.log(`\n✅ Server: http://localhost:${PORT}`);
