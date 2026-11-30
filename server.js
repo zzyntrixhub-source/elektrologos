@@ -20,7 +20,11 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
 
 // ---------- app setup ----------
-app.set('trust proxy', 1); // one proxy hop (Render)
+// Render sits in front of the app as ONE proxy hop. With "1", Express takes the
+// client IP that Render appends to X-Forwarded-For and ignores anything the
+// visitor sends themselves (so the IP cannot be spoofed).
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(session({
@@ -37,7 +41,12 @@ app.use(session({
 
 // ---------- helpers ----------
 function getClientIp(req) {
-  return req.ip || req.socket.remoteAddress || 'unknown';
+  let ip = req.ip || req.socket.remoteAddress || 'unknown';
+  // IPv4 inside IPv6 (e.g. "::ffff:85.74.10.2") -> "85.74.10.2"
+  if (ip.startsWith('::ffff:')) ip = ip.slice(7);
+  // local loopback shown as ::1 -> readable form
+  if (ip === '::1') ip = '127.0.0.1 (localhost)';
+  return ip;
 }
 
 function loadData() {
@@ -65,14 +74,6 @@ function escapeHtml(s) {
 }
 
 // ---------- rate limiters ----------
-const visitLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 60,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: req => req.path.startsWith('/admin') || req.path.startsWith('/api/admin')
-});
-
 const contactLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
   max: 5,
@@ -85,29 +86,29 @@ const loginLimiter = rateLimit({
   message: 'Πολλές προσπάθειες. Δοκίμασε σε 15 λεπτά.'
 });
 
-// ---------- visit logging ----------
-app.use(visitLimiter);
+// ---------- visit logging (page views only) ----------
+// Only real page loads are logged: GET requests for "/" or *.html.
+// Assets (css, images, js) are not logged, so one visit = one row.
 app.use((req, res, next) => {
-  if (
-    req.path.startsWith('/admin') ||
-    req.path.startsWith('/api/admin') ||
-    req.path === '/favicon.ico'
-  ) return next();
+  if (req.method !== 'GET') return next();
+  const p = req.path;
+  const isPage = p === '/' || p.endsWith('.html');
+  if (!isPage || p.startsWith('/admin')) return next();
 
-  const isBot = /bot|crawler|spider|preview|facebookexternalhit/i
-    .test(req.headers['user-agent'] || '');
-  if (isBot) return next();
-
-  appendEntry({
-    time: new Date().toISOString(),
-    ip: getClientIp(req),
-    type: 'visit',
-    method: req.method,
-    path: req.path,
-    ua: req.headers['user-agent'] || '',
-    referer: req.headers['referer'] || '',
-    lang: req.headers['accept-language'] || ''
-  });
+  const ua = req.headers['user-agent'] || '';
+  const isBot = /bot|crawler|spider|preview|facebookexternalhit/i.test(ua);
+  if (!isBot) {
+    appendEntry({
+      time: new Date().toISOString(),
+      ip: getClientIp(req),
+      type: 'visit',
+      method: req.method,
+      path: p,
+      ua,
+      referer: req.headers['referer'] || '',
+      lang: req.headers['accept-language'] || ''
+    });
+  }
   next();
 });
 
@@ -204,9 +205,10 @@ app.get('/admin', requireAuth, (req, res) => {
   else if (filter === 'visits') rows = visits;
 
   const tableRows = rows.map(d => {
+    const when = new Date(d.time).toLocaleString('el-GR', { timeZone: 'Europe/Athens' });
     if (d.type === 'contact') {
       return `<tr class="row-contact">
-        <td class="mono">${new Date(d.time).toLocaleString('el-GR')}</td>
+        <td class="mono">${when}</td>
         <td class="mono">${escapeHtml(d.ip)}</td>
         <td><span class="badge">📩 Μήνυμα</span><br>
           <b>${escapeHtml(d.name)}</b> · ${escapeHtml(d.phone)}<br>
@@ -215,7 +217,7 @@ app.get('/admin', requireAuth, (req, res) => {
       </tr>`;
     }
     return `<tr>
-      <td class="mono">${new Date(d.time).toLocaleString('el-GR')}</td>
+      <td class="mono">${when}</td>
       <td class="mono">${escapeHtml(d.ip)}</td>
       <td><small>${escapeHtml(d.method)} ${escapeHtml(d.path)}</small><br>
         <small class="dim">${escapeHtml((d.ua || '').slice(0, 90))}</small>
