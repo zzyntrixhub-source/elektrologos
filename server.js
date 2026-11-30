@@ -20,7 +20,7 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]');
 
 // ---------- app setup ----------
-app.set('trust proxy', true);
+app.set('trust proxy', 1); // one proxy hop (Render)
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 app.use(session({
@@ -37,12 +37,7 @@ app.use(session({
 
 // ---------- helpers ----------
 function getClientIp(req) {
-  return (
-    req.headers['cf-connecting-ip'] ||
-    (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
-    req.socket.remoteAddress ||
-    'unknown'
-  );
+  return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
 function loadData() {
